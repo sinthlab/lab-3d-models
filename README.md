@@ -11,3 +11,7 @@ One folder per model. Each holds the source (OpenSCAD or similar), print-ready S
 ## Printing from another computer
 
 Each `.3mf` can be downloaded directly: open it on GitHub and click "Download raw file", or use the link `https://github.com/sinthlab/lab-3d-models/raw/main/<folder>/bambu/<file>.3mf`.
+
+## License
+
+Everything here is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (full text in [LICENSE](LICENSE)): you can print, change and share these models, including commercially, as long as you credit sinthlab and link back to this repo.
