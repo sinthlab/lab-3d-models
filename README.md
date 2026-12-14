@@ -1,0 +1,13 @@
+# Lab 3D models
+
+3D-printable parts for the lab that are not part of a rig. Rig parts stay with their rig's code (for example, the KUKA end effector and base port cover are in [sinthlab-kuka-stack](https://github.com/sinthlab/sinthlab-kuka-stack)).
+
+One folder per model. Each holds the source (OpenSCAD or similar), print-ready STLs, sliced Bambu Studio projects (`.3mf`) where we have them, and a README with sizes, print settings, assembly and what has been tested.
+
+| Model | What it is |
+|---|---|
+| [n95_dispenser](n95_dispenser/) | Gravity-feed wall dispenser for a 50-pack of Kimtech N95 masks, stuck up with Command strips. Wall mount, sliding container and hinged lid. |
+
+## Printing from another computer
+
+Each `.3mf` can be downloaded directly: open it on GitHub and click "Download raw file", or use the link `https://github.com/sinthlab/lab-3d-models/raw/main/<folder>/bambu/<file>.3mf`.
