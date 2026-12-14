@@ -10,6 +10,7 @@ with Command strips. Source: `n95_dispenser.scad` (parametric). Rebuild everythi
 | `stl/n95_lid.stl` | Hinged lid, ~85 g |
 | `stl/n95_fit_test.stl` | 15 mm tall ring of the inside footprint. Lay a mask flat in it before printing the container |
 | `png/front.png`, `png/open.png`, `png/back.png` | Previews: closed, lid open, back of the mount with the strip guides |
+| `png/exploded.png`, `png/section.png` | How the parts go together: exploded view, and a top-down slice through one dovetail joint |
 | `mockup/mockup.html` | Orbitable 3D mockup on a wall with 50 masks and an open/close lid button (three.js from unpkg; needs internet) |
 
 The STLs are already oriented for printing. Bambu Studio projects (H2D 0.4, PETG Basic, Textured PEI, 0.20 mm,
@@ -55,6 +56,14 @@ No supports on any part. PETG (PLA can creep on a warm wall), 0.2 mm layers.
 - Print `stl/n95_fit_test.stl` first if you want to check the width before the 350 g container.
 
 ## Assembly
+
+The container has no back: the mount plate is its back wall. A 45 degree flange runs up the back edge of each container side wall and slides down a matching channel on the mount until the container floor sits on the mount's ledge. The channels hold it against the wall, the ledge holds it up, and the lid, pinned to the mount's hinge knuckles, closes the top and stops the container lifting out.
+
+![Exploded view: lid and filament pins at the top, container in the middle, mount at the bottom](png/exploded.png)
+
+Top-down slice through the left dovetail at mid-height, with the wall at the bottom of the picture:
+
+![Section through the dovetail joint between the container and the mount](png/section.png)
 
 1. Stick the mount to the wall: 6 Large Command strips (19 x 92 mm) in the guides on its back. Wipe the wall with
    isopropyl alcohol, press each strip for 30 s, wait 1 h before loading.

@@ -253,6 +253,26 @@ if (part == "assembly") {
     color("LightSteelBlue") lid_at(lid_angle);
     %ghost_masks();
 }
+else if (part == "exploded") {             // README picture: parts pulled apart along how they go together
+    color("Silver") mount();
+    color("SteelBlue") translate([0, 0, 300]) container();
+    color("LightSteelBlue") translate([0, 0, 620]) lid();
+    color("OrangeRed") for (x = [mx0 - 40, mx1 + 15]) translate([x, ya, za + 620]) rotate([0, 90, 0]) cylinder(d = 1.75, h = 25);
+}
+else if (part == "section") {              // README picture: top-down slice through one dovetail at mid-height
+    color("DimGray") linear_extrude(1) projection(cut = true) translate([0, 0, -out_h/2]) mount();
+    color("SteelBlue") translate([0, 0, 1]) linear_extrude(1) projection(cut = true) translate([0, 0, -out_h/2]) container();
+    color("Black") translate([0, 0, 3]) {
+        translate([-18, 7.2]) text("0.3 mm sliding gap ->", size = 0.9);
+        translate([3.5, 10]) text("container side wall", size = 0.9);
+        translate([3.5, 3])  text("<- 45 deg flange on the container", size = 0.9);
+    }
+    color("White") translate([0, 0, 3]) {
+        translate([-12.5, 3.2]) text("mount", size = 0.9);
+        translate([-12.5, 1.8]) text("channel", size = 0.9);
+        translate([3.5, -2.1]) text("mount plate (against the wall)", size = 0.9);
+    }
+}
 else if (part == "container") container();
 else if (part == "mount") mount();
 else if (part == "lid") lid();
