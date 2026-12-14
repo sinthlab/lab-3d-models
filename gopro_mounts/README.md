@@ -11,6 +11,12 @@ Tested (2026-12-08): the QS-29 fit frame at 39.6 x 42 x 7 mm drops into the head
 | `stl/qs29_gopro_{tap,insert,hex}.stl` | Vanguard QS-29 replacement plate with a GoPro 3-prong buckle, 39.6 x 42 x 7 mm |
 | `stl/rail15_gopro_{tap,insert,hex}.stl` | GoPro buckle for 1.5" (15-series) 80/20 / Faztek rail, 2 x 5/16-18 bolts. Not test-fitted yet |
 
+Bambu Studio projects (H2D 0.4, PETG Basic, Textured PEI, 0.20 mm, 5 walls, 40 % infill, no supports), already sliced, `tap` style:
+- `bambu/qs29_gopro_tap.3mf`: QS-29 plate, ~12 g, ~39 min.
+- `bambu/rail15_gopro_tap.3mf`: rail mount, ~16 g, ~45 min.
+
+For the `insert` or `hex` style, open the 3MF and swap in that STL. The presets the CLI used are in `bambu/presets/` (the n95_dispenser ones with 40 % infill).
+
 The suffix is how the M5 GoPro thumbscrew is held (`nut_style`):
 - `tap`: no nut. A 4.3 mm pilot in the far prong and boss (~7.5 mm long). Drive the thumbscrew in once, slowly, to cut the thread.
 - `insert`: 6.4 mm bore for an M5 brass heat-set insert (short, ~6 mm), pressed in from the boss side with a soldering iron.
