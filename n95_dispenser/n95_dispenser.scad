@@ -29,7 +29,7 @@
 // deep, ~73 mm across the narrow edge; 10 masks ~2 in (51 mm) thick.
 
 part = "assembly";   // "assembly" | "container" | "mount" | "lid" | "masks" | "fit_test"
-                     // | "container_print" | "mount_print" | "lid_print"
+                     // | "brace" | "container_print" | "mount_print" | "lid_print" | "brace_print"
                      // | "test_dovetail_mount" | "test_dovetail_container" | "test_hinge_mount" | "test_hinge_lid"
                      //   (30 mm slices of the real parts, oriented for printing: check the slide fit and the pin)
 
@@ -77,6 +77,17 @@ kn_gap      = 0.5;       // end gap between mount and lid knuckles
 lid_t       = 2.4;
 lid_front   = 6;         // lid overhangs the front by this much, to lift it
 lid_angle   = 0;         // preview only: 0 closed, ~95 open against the wall
+
+/* ---------- top brace (drop-in, keeps the side walls from bending inward out of the channels) ---------- */
+br_h        = 12;        // height; its underside is the print bed face
+br_bar      = 4;         // back bar thickness, front to back
+br_arm      = 2.4;       // side arm thickness
+br_clr      = 0.3;       // gap to the container wall, each face
+br_gus      = 25;        // corner gusset legs (the mask is narrow at the back, so there is room)
+br_y1       = 105;       // front end of the arms
+br_clip_y   = 75;        // the clips over the rim run from here to br_y1. Keep them far from the hinge: the lid rests on them
+br_clip_t   = 0.8;       // clip thickness on top of the rim (lifts the lid's front edge ~1 mm)
+br_leg      = 2.0;       // clip leg outside the wall
 
 /* ---------- Command strip guides on the mount's back ---------- */
 strip_w     = 19;        // Large Command strip
@@ -218,6 +229,24 @@ module lid() {
     }
 }
 
+/* ================= top brace ================= */
+
+module brace_side() {                            // left half: x = 0 is the container's outer left face
+    xi = wall + br_clr;                          // arm's outer face
+    translate([0, 0, out_h - br_h]) {
+        translate([xi, 0.5, 0]) cube([br_arm, br_y1 - 0.5, br_h]);
+        translate([xi, 0.5, 0]) cube([out_w/2 - xi + eps, br_bar, br_h]);
+        linear_extrude(br_h) polygon([[xi, 0.5], [xi + br_arm + br_gus, 0.5], [xi + br_arm + br_gus, 0.5 + br_bar],
+                                      [xi + br_arm, 0.5 + br_bar + br_gus], [xi, 0.5 + br_bar + br_gus]]);
+        // clip: over the rim and down the outside
+        translate([-br_clr - br_leg, br_clip_y, 0]) cube([br_leg, br_y1 - br_clip_y, br_h + br_clip_t]);
+        translate([-br_clr - br_leg, br_clip_y, br_h + eps]) cube([br_leg + br_clr + xi + br_arm, br_y1 - br_clip_y, br_clip_t - eps]);
+        translate([xi, br_clip_y, 0]) cube([br_arm, br_y1 - br_clip_y, br_h + br_clip_t]);
+    }
+}
+
+module brace() { brace_side(); translate([out_w, 0, 0]) mirror([1, 0, 0]) brace_side(); }
+
 /* ================= masks, fit test ================= */
 
 module mask_outline() {
@@ -276,6 +305,13 @@ else if (part == "section") {              // README picture: top-down slice thr
 else if (part == "container") container();
 else if (part == "mount") mount();
 else if (part == "lid") lid();
+else if (part == "brace") brace();
+else if (part == "brace_print") translate([0, 0, -(out_h - br_h)]) brace();                     // as used, underside on the bed
+else if (part == "brace_view") {           // README picture: brace in place, lid left off
+    color("Silver") mount();
+    color("SteelBlue") container();
+    color("OrangeRed") brace();
+}
 else if (part == "masks") ghost_masks();
 else if (part == "fit_test") fit_test();
 else if (part == "container_print") translate([0, 0, out_d]) rotate([-90, 0, 0]) container();   // front on the bed

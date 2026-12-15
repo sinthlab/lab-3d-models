@@ -8,6 +8,7 @@ with Command strips. Source: `n95_dispenser.scad` (parametric). Rebuild everythi
 | `stl/n95_mount.stl` | Wall plate, 291 x 273 mm, ~220 g. Ledge, two dovetail channels, hinge knuckles |
 | `stl/n95_container.stl` | Open-backed column, 264 W x 112 D x 262 H mm, ~350 g. Bottom slot, finger notch, level window |
 | `stl/n95_lid.stl` | Hinged lid, ~85 g |
+| `stl/n95_top_brace.stl` | Drop-in brace for the top of the container, 269 x 105 x 13 mm, ~26 g. Stops the side walls bending inward out of the channels |
 | `stl/n95_fit_test.stl` | 15 mm tall ring of the inside footprint. Lay a mask flat in it before printing the container |
 | `png/front.png`, `png/open.png`, `png/back.png` | Previews: closed, lid open, back of the mount with the strip guides |
 | `png/exploded.png`, `png/section.png` | How the parts go together: exploded view, and a top-down slice through one dovetail joint |
@@ -17,6 +18,7 @@ The STLs are already oriented for printing. Bambu Studio projects (H2D 0.4, PETG
 5 walls, 15 % infill, no supports), already sliced:
 - `bambu/n95_fit_ring.3mf`: the fit ring alone, ~26 g, ~31 min.
 - `bambu/n95_test_pieces.3mf`: one plate, fit ring + dovetail and hinge test slices, ~41 g, ~1 h 7 min.
+- `bambu/n95_top_brace.3mf`: the top brace alone, ~26 g, ~37 min.
 - `bambu/n95_dispenser_full.3mf`: plate 1 container (~346 g, 6 h 9 min), plate 2 mount (~219 g, 4 h 36 min),
   plate 3 lid (~78 g, 1 h 41 min).
 Rebuild them with `python3 -I bambu/flatten_presets.py`, then the Bambu Studio CLI (see the commands in this README's
@@ -69,8 +71,13 @@ Top-down slice through the left dovetail at mid-height, with the wall at the bot
    isopropyl alcohol, press each strip for 30 s, wait 1 h before loading.
 2. Slide the container down the channels until it sits on the ledge. The mount knuckles are outboard of the channels,
    so the container slides in and out freely while the lid is off.
-3. Put the lid on, line up the knuckles, and push a ~25 mm piece of 1.75 mm filament into the hinge from each side.
+3. Drop the top brace into the container: long bar at the back against the mount, the two clips over the side walls near the front.
+4. Put the lid on, line up the knuckles, and push a ~25 mm piece of 1.75 mm filament into the hinge from each side.
    A dab of glue or a melted end keeps them in.
+
+The brace is there because the printed container's open back lets the 2 mm side walls flex at the top, and a flange leaves its channel once the wall bends ~4.7 mm inward. The lid rests flat on the rim and does not hold the walls. The brace limits that bend to ~0.3 mm per side.
+
+![Top brace (orange) in the container, lid left off](png/brace.png)
 
 Loaded: ~0.7 kg of plastic plus 50 masks, centre of mass ~55 mm off the wall, over a 25 cm tall plate.
 
@@ -80,4 +87,6 @@ Loaded: ~0.7 kg of plastic plus 50 masks, centre of mass ~55 mm off the wall, ov
 - The lid swept from 1 to 95 degrees does not touch the mount or the container; it rests on the rim when closed.
 - Dovetail: 0.3 mm clearance all round (`dt_clr`).
 - Printed test slices (rev 3): the dovetail slides well at 0.3 mm and the 1.75 mm filament pin fits the 2.0 mm hole.
-  Not yet printed: the rev 4 fit ring and the full parts.
+  The rev 4 fit ring fits a mask. The printed container flexes out of the channels at the top, hence the brace.
+- Top brace: does not touch the container, the mount or a centred mask in the model. The lid rests on its clips, which lifts
+  the lid's front edge ~1.3 mm. Not yet printed.
