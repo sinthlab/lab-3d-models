@@ -7,6 +7,7 @@ One folder per model. Each holds the source (OpenSCAD or similar), print-ready S
 | Model | What it is |
 |---|---|
 | [gopro_mounts](gopro_mounts/) | GoPro Hero 10 3-prong buckle on a Vanguard QS-29 quick-release plate, or on 1.5" (15-series) 80/20 rail. |
+| [loc_line_rail_clamp](loc_line_rail_clamp/) | Clamp that holds 1/2" Loc-Line hose on 1.5" (15-series) 80/20 rail, pointing straight out from the rail face. |
 | [n95_dispenser](n95_dispenser/) | Gravity-feed wall dispenser for a 50-pack of Kimtech N95 masks, stuck up with Command strips. Wall mount, sliding container and hinged lid. |
 
 ## Printing from another computer
