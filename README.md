@@ -6,6 +6,7 @@ One folder per model. Each holds the source (OpenSCAD or similar), print-ready S
 
 | Model | What it is |
 |---|---|
+| [flask_rail_stand](flask_rail_stand/) | Shelf that holds a 1 L Erlenmeyer flask (reward-line flush waste) on the front of 1.5" (15-series) 80/20 rail. Needs only two rail screws. |
 | [gopro_mounts](gopro_mounts/) | GoPro Hero 10 3-prong buckle on a Vanguard QS-29 quick-release plate, or on 1.5" (15-series) 80/20 rail (fixed, or pan-tilt with a 5/16-18 pivot screw). |
 | [loc_line_rail_clamp](loc_line_rail_clamp/) | Clamp that holds 1/2" Loc-Line hose on 1.5" (15-series) 80/20 rail, pointing straight out from the rail face. Needs only the two rail screws. |
 | [n95_dispenser](n95_dispenser/) | Gravity-feed wall dispenser for a 50-pack of Kimtech N95 masks, stuck up with Command strips. Wall mount, sliding container and hinged lid. |
