@@ -2,6 +2,10 @@
 //   part = "qs29"      : Vanguard QS-29 replacement quick-release plate with a GoPro 3-prong buckle
 //   part = "fit_test"  : QS-29 plate outline only (open frame), to check the fit in the head before the real print
 //   part = "rail_15"   : GoPro 3-prong buckle for 1.5" (15-series) 80/20 / Faztek T-slot, 2 x 5/16-18 bolts
+//   part = "pan_base"  : pan-tilt version, rail base: same footprint, with a knuckle for a 5/16-18 x 5/8" pivot screw
+//                        (pan_axis = "along" for vertical posts, "across" for the side face of a horizontal rail)
+//   part = "pan_link"  : pan-tilt version, arm: tongue that pivots in the base knuckle, GoPro buckle on the far end
+//   part = "pan_assembly" : preview only (base + link + a dummy Hero 10), not for printing
 //
 // Units: mm. Print flat on the bed exactly as modelled (prongs pointing up), no supports.
 // Build all STLs with:  ./build.sh
@@ -10,7 +14,7 @@
 // but only 39.6 mm where the open latch sticks into the pocket; ~7 mm deep. The plate uses 39.6 so it drops in
 // with the latch open; the latch then pushes it against the fixed jaw, so the corner gap does not matter.
 
-part = "qs29";          // "qs29" | "fit_test" | "rail_15" | "buckle_test"
+part = "qs29";          // "qs29" | "fit_test" | "rail_15" | "buckle_test" | "pan_base" | "pan_link" | "pan_assembly"
 
 /* ---------- GoPro 3-prong buckle (mates with the 2 fingers on the camera) ---------- */
 gp_prong_t   = 3.0;     // thickness of each prong
@@ -48,6 +52,21 @@ key_h        = 1.6;
 key_len      = 32.0;           // one key in the middle, clear of the bolt holes
 bolt_d       = 8.5;            // 5/16" clearance
 bolt_pitch   = 48.0;           // centre-to-centre along the rail
+
+/* ---------- Pan-tilt rail mount: base knuckle + link (all 5/16-18 x 5/8" hardware) ---------- */
+// Pan: the link swings in the base knuckle about axis A (parallel to the rail face), locked by one 5/16-18 x 5/8"
+// button-head screw that threads straight into the far knuckle prong. Tilt: the camera's own fingers on the link's buckle.
+pan_axis     = "along";        // knuckle axis A: "along" the rail (pan axis vertical on a vertical post)
+                               // or "across" it (pan axis vertical on the side face of a horizontal rail)
+pan_hA       = 11.0;           // axis A above the base plate
+pan_R        = 9.0;            // knuckle / tongue radius around axis A (seats the 14 mm screw head)
+pan_head_t   = 4.0;            // knuckle prong under the screw head (clearance hole)
+pan_tongue_t = 5.0;            // link tongue thickness
+pan_far_t    = 8.0;            // far knuckle prong, the screw threads into it
+pan_clr      = 0.3;            // gap each side of the tongue (the screw pulls the prongs in)
+pan_pilot_d  = 6.7;            // pilot for the 5/16-18 screw to cut its own thread (5/8" screw engages ~6 mm)
+pan_arm_len  = 30.0;           // axis A to the camera buckle, along the link
+pan_arm_t    = 12.0;           // link thickness under the camera buckle
 
 $fn = 72;
 eps = 0.01;
@@ -163,7 +182,89 @@ module buckle_test() {
     translate([0, 0, 3 - eps]) gopro_buckle();
 }
 
+/* ---------- pan-tilt parts ---------- */
+
+function pan_w() = pan_head_t + 2*pan_clr + pan_tongue_t + pan_far_t;
+
+// Knuckle on z = 0, axis A along X: head prong (clearance), gap for the link tongue, far prong (screw threads in)
+module pan_knuckle() {
+    w = pan_w();
+    x_far = w/2 - pan_far_t;
+    difference() {
+        union() {
+            for (seg = [[-w/2, pan_head_t], [x_far, pan_far_t]])
+                translate([seg[0], 0, 0]) rotate([90, 0, 90]) linear_extrude(seg[1])
+                    hull() {
+                        translate([0, pan_hA]) circle(r = pan_R);
+                        translate([-pan_R, 0]) square([2*pan_R, eps]);
+                    }
+            // flared root and a low web under the tongue (the tongue swings no lower than pan_hA - pan_R)
+            hull() {
+                translate([-w/2 - 1.5, -pan_R - 2, 0]) cube([w + 3, 2*pan_R + 4, eps]);
+                translate([-w/2, -pan_R, 0]) cube([w, 2*pan_R, pan_hA - pan_R - 0.5]);
+            }
+        }
+        translate([-w/2 - 1, 0, pan_hA]) rotate([0, 90, 0]) cylinder(d = bolt_d, h = x_far + w/2 + 1 + eps);
+        translate([x_far - 1, 0, pan_hA]) rotate([0, 90, 0]) cylinder(d = pan_pilot_d, h = pan_far_t + 2);
+    }
+}
+
+module pan_base() {
+    difference() {
+        translate([0, 0, rail_t/2]) cube([rail_w, rail_len, rail_t], center = true);
+        for (s = [-1, 1])
+            translate([0, s*bolt_pitch/2, -1]) cylinder(d = bolt_d, h = rail_t + 2);
+        translate([0, -bolt_pitch/2 + 10.5, rail_t - 0.6]) label(pan_axis == "along" ? "post" : "rail", 3.5);
+    }
+    translate([0, 0, rail_t - eps]) rotate([0, 0, pan_axis == "along" ? 90 : 0]) pan_knuckle();
+}
+
+// Link, printed flat: axis A is the Z axis through the origin, tongue on the bed, camera buckle on top at the far end
+module pan_link() {
+    bx = pan_arm_len;
+    difference() {
+        union() {
+            // thin tongue and arm (fits between the knuckle prongs inside radius pan_R)
+            linear_extrude(pan_tongue_t) hull() {
+                circle(r = pan_R);
+                translate([bx, 0]) square([2, 2*pan_R], center = true);
+            }
+            // thick part, starts outside the knuckle prongs' swing so it clears them at any angle
+            linear_extrude(pan_arm_t) hull() {
+                translate([pan_R + 1.5, -pan_R]) square([eps, 2*pan_R]);
+                translate([bx - 9.5, -9.5]) square([19, 22]);
+            }
+        }
+        translate([0, 0, -1]) cylinder(d = bolt_d, h = pan_tongue_t + 2);
+        translate([pan_R + 6, 0, pan_arm_t - 0.6]) rotate([0, 0, 90]) label("pan", 3);
+    }
+    translate([bx, 0, pan_arm_t - eps]) rotate([0, 0, 90]) gopro_buckle();
+}
+
+// Preview: base on a post (rail face = XY plane), link panned by pan_yaw, dummy Hero 10 tilted by cam_tilt
+pan_yaw  = 35;
+cam_tilt = 15;
+module pan_assembly() {
+    color("Gold") pan_base();
+    w = pan_w();
+    a_rot = pan_axis == "along" ? 90 : 0;
+    // axis A in world: through (0,0,rail_t+pan_hA), along Y for "along"; tongue centred in the gap
+    tongue_c = -w/2 + pan_head_t + pan_clr + pan_tongue_t/2;
+    translate([0, 0, rail_t + pan_hA]) rotate([0, 0, a_rot]) rotate([0, 90, 0])   // link Z -> axis A (base X before a_rot)
+        rotate([0, 0, 180 + pan_yaw])
+        translate([0, 0, -tongue_c - pan_tongue_t/2]) {
+            color("Orange") pan_link();
+            // dummy Hero 10: 71.8 W x 50.8 H x 33.6 D, finger axis ~8 mm below its bottom face
+            translate([pan_arm_len, 0, pan_arm_t + gp_hole_z]) rotate([0, -cam_tilt, 0])
+                color("DimGray", 0.55) translate([-33.6/2, -71.8/2, 8]) cube([33.6, 71.8, 50.8]);
+        }
+    color("SteelBlue", 0.5) translate([-rail_w/2, -150, -38.1]) cube([rail_w, 300, 38.1]);   // the rail
+}
+
 if (part == "qs29")          qs29_gopro();
+else if (part == "pan_base")     pan_base();
+else if (part == "pan_link")     pan_link();
+else if (part == "pan_assembly") pan_assembly();
 else if (part == "buckle_test")   buckle_test();
 else if (part == "fit_test") qs29_fit_test();
 else if (part == "rail_15")  rail15_gopro();
