@@ -17,6 +17,7 @@ Bambu Studio projects (H2D 0.4, PETG Basic, Textured PEI, 0.20 mm, 5 walls, 40 %
 - `bambu/rail15_gopro_tap.3mf`: rail mount, ~16 g, ~45 min.
 - `bambu/pan_tilt_post.3mf`: pan-tilt mount for a vertical post (base + link), ~27 g, ~1 h 2 min.
 - `bambu/pan_tilt_rail.3mf`: pan-tilt mount for the side face of a horizontal rail (base + link), ~27 g, ~1 h 2 min.
+- `bambu/pan_tilt_post_x2.3mf`, `bambu/pan_tilt_rail_x2.3mf`: two complete pan-tilt mounts on one plate, ~54 g, ~1 h 43 min.
 
 For the `insert` or `hex` style, open the 3MF and swap in that STL. The presets the CLI used are in `bambu/presets/` (the n95_dispenser ones with 40 % infill).
 
