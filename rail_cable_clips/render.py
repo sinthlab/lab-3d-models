@@ -58,5 +58,8 @@ if __name__ == "__main__":
         zc = c.TOP + c.NECK_H + d / 2 + w
         p.append((mesh(tube(cable, x - 30, x + 40, zc), f"t{x}"), col, 1 if col == black else 0.6))
     shot(p, "on_rail", [(110, 150, 110), (-15, 0, -5), (0, 0, 1)], 1.2)
+    # twin-pocket clip: end view (the printed profile)
+    T = mesh(c.twin(), "twin")
+    shot([(T, tan, 1)], "twin_profile", [(200, 0, 8), (0, 0, 8), (0, 0, 1)], 1.6)
     # anchor close-up from below the face, rail hidden: head turned across the slot
     shot([(mesh(c.clip(c.ring(*c.RINGS["6p5"])), "a"), tan, 1)], "anchor", [(45, 50, -40), (5, 0, 0), (0, 0, 1)], 1.2)

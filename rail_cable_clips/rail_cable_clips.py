@@ -14,7 +14,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 # ---- Slot (generic 15-series numbers, not measured on the Faztek rail: the fit test settles it) ----
 SLOT_OPEN = 8.1        # slot opening (80/20 lists 0.32")
-LIP = 3.6              # default slot lip thickness to plan for; GAP below is what changes in the fit test
+LIP = 4.3              # slot lip thickness to plan for (80/20's rigid clip has a 4.5 mm head gap); the fit test settles it
 
 # ---- Anchor ----
 ANCHOR_X = 7.0         # anchor head and neck length along the slot: must pass the slot opening when turned
@@ -42,7 +42,21 @@ RINGS = {                       # name: (inside diameter, wall)
     "13": (13.0, 2.2),          # small bundle
 }
 TIE_W, TIE_T = 5.2, 2.2        # zip-tie tunnel (ties up to 4.8 mm wide)
-FIT_GAPS = (2.8, 3.2, 3.6, 4.0, 4.4)   # fit test: one 6.5 ring clip per gap, marked by 1..5 grooves
+FIT_GAPS = (3.0, 3.4, 3.8, 4.2, 4.6)   # fit test: one 6.5 ring clip per gap, marked by 1..5 grooves
+
+# ---- Twin-pocket clip with hinged wings (like the 80/20 12319) ----
+TW_X = 14.0            # length along the rail
+TW_HALF = 14.5         # half width across the rail, to the outside of the pocket walls
+TW_WALL = 1.8          # outer pocket walls
+TW_POST = 1.2          # half width of the centre post the wings hinge from
+TW_FLOOR_Z = 2.0       # floor underside above the rail face (the leaf springs live under it)
+TW_FLOOR_T = 2.0       # floor thickness (rigid; the springs are the two leaves under it)
+TW_POCKET_H = 10.0     # pocket depth: each pocket is ~11 x 10 mm (Tygon plus two or three USB cables)
+HINGE_T = 0.8          # living hinge thickness (two printed lines); it rests flat when the wing is closed
+HINGE_L = 3.0          # free hinge length past the post: longer bends more gently
+WING_T = 1.8           # wing thickness
+CLR = 0.4              # printed clearance between the wing, its hook and the wall
+BARB = 1.0             # how far the catch on each wall sticks out; the hook's tooth laps it by BARB - CLR
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -54,7 +68,8 @@ def prism_yz(pts, x0, x1):
     return cq.Workplane("YZ").polyline(pts).close().extrude(x1 - x0).translate((x0, 0, 0))
 
 
-def anchor(gap):
+def anchor(gap, top=BEAM_Z):
+    """Head and neck; the neck runs up to z = top (the underside of whatever sits on it)."""
     zt, h = -gap, HEAD_HALF
     head = prism_yz([(-h, zt), (h, zt), (h, zt - HEAD_T / 2), (h - HEAD_T / 2, zt - HEAD_T),
                      (-h + HEAD_T / 2, zt - HEAD_T), (-h, zt - HEAD_T / 2)], 0, ANCHOR_X)
@@ -65,8 +80,8 @@ def anchor(gap):
             w = (cq.Workplane("XZ").polyline([(x - s, zt + 0.01), (x + s * LEAD, zt + 0.01), (x - s, zt - LEAD - 1)]).close()
                  .extrude(-(y1 - y0)).translate((0, y0, 0)))
             head = head.cut(w)
-    neck = (cq.Workplane("XY").circle(NECK_D / 2).extrude(gap + BEAM_Z + 0.5).translate((ANCHOR_X / 2, 0, zt - 0.1))
-            .intersect(box(0, ANCHOR_X, -5, 5, zt - 1, BEAM_Z + 1)))
+    neck = (cq.Workplane("XY").circle(NECK_D / 2).extrude(gap + top + 0.5).translate((ANCHOR_X / 2, 0, zt - 0.1))
+            .intersect(box(0, ANCHOR_X, -5, 5, zt - 1, top + 1)))
     return head.union(neck)
 
 
@@ -113,6 +128,35 @@ def clip(holder, gap=GAP):
     return anchor(gap).union(base()).union(holder)
 
 
+def twin(gap=GAP):
+    """Two open-top pockets either side of a centre post, each closed by a wing on a living hinge.
+    Printed closed, with the hooks already under the catches (CLR clear all round), so the hinges rest flat."""
+    X, W, fz = TW_X, TW_HALF, TW_FLOOR_Z
+    ftop = fz + TW_FLOOR_T
+    hw = ftop + TW_POCKET_H                 # wall tops
+    hp = hw + CLR                           # post top = wing and hinge underside
+    wi = W - TW_WALL                        # wall inside face
+    leg_i = W + BARB + CLR                  # hook leg inside face
+    leg_o = leg_i + 1.4
+    c = box(0, X, -W, W, fz, ftop)                                   # floor
+    c = c.union(box(0, X, -TW_POST, TW_POST, ftop - 0.1, hp))        # centre post
+    c = c.union(box(0, X, -0.01, 0.01, hp - 0.1, hp + HINGE_T))      # (joins the two hinges over the post)
+    for s in (-1, 1):
+        m = lambda pts: [(s * y, z) for y, z in pts]
+        c = c.union(prism_yz(m([(wi, ftop - 0.1), (W, ftop - 0.1), (W, hw), (wi, hw)]), 0, X))          # wall
+        c = c.union(prism_yz(m([(W - 0.1, hw - 0.3), (W + BARB, hw - 1.6), (W + BARB, hw - 2.0), (W - 0.1, hw - 2.0)]), 0, X))  # catch
+        # leaf spring under the floor: rooted beside the neck, foot on the rail face near the wall
+        c = c.union(prism_yz(m([(3.6, fz + 0.05), (3.6, 1.0), (W - 1.9, 0), (W - 1.1, 0), (W - 1.1, 0.9), (5.0, fz + 0.05)]), 0, X))
+        # wing: hinge strip from the post, then the wing plate out past the wall, then the hook leg down outside the catch
+        hinge_end = TW_POST + HINGE_L
+        c = c.union(prism_yz(m([(0, hp), (hinge_end + 0.5, hp), (hinge_end + 0.5, hp + HINGE_T), (0, hp + HINGE_T)]), 0, X))
+        c = c.union(prism_yz(m([(hinge_end, hp), (leg_o, hp), (leg_o, hp + WING_T), (hinge_end, hp + WING_T)]), 0, X))
+        tz = hw - 2.0 - CLR                 # tooth top, just under the catch
+        c = c.union(prism_yz(m([(leg_i, hp + 0.1), (leg_o, hp + 0.1), (leg_o + 1.2, tz - 3.2), (leg_o + 0.2, tz - 3.4),
+                                (leg_i, tz - 1.4), (W + CLR, tz - 0.9), (W + CLR, tz), (leg_i, tz)]), 0, X))     # leg, tooth, thumb tab
+    return anchor(gap, fz).union(c)
+
+
 def rail_slot(length=60):
     """Generic slot outline (for the clearance check only): lips LIP thick, opening SLOT_OPEN."""
     o, li = SLOT_OPEN / 2, -LIP
@@ -138,6 +182,7 @@ if __name__ == "__main__":
     for k, (d, w) in RINGS.items():
         export(clip(ring(d, w)), f"clip_ring_{k}")
     export(clip(tie()), "clip_zip_tie")
+    export(twin(), "clip_twin_pocket")
     for i, g in enumerate(FIT_GAPS, 1):
         export(grooves(clip(ring(*RINGS["6p5"]), g), i), f"fit_gap_{str(g).replace('.', 'p')}")
     # checks: as drawn (feet on the face, beam unflexed) the head overlaps the lips by PRELOAD;
